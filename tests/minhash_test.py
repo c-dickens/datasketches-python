@@ -132,6 +132,23 @@ class MinHashSketchTest(unittest.TestCase):
         with self.assertRaises(TypeError):
             a.jaccard_bounds(b, 256)
 
+    def test_empty_sketches(self):
+        # docstrings of jaccard and jaccard_bounds: two empty sketches give 1
+        e1, e2 = minhash_sketch(128, VECTOR_SEED), minhash_sketch(128, VECTOR_SEED)
+        self.assertEqual(e1.jaccard(e2), 1.0)
+        self.assertEqual(e1.jaccard_bounds(e2), [1.0, 1.0, 1.0])
+        # a merge with an empty sketch on either side
+        e1.merge(e2)
+        self.assertTrue(e1.is_empty())
+        full = make_sketch(range(100))
+        e1.merge(full)
+        self.assertFalse(e1.is_empty())
+        self.assertEqual(e1.get_signature(), full.get_signature())
+        before = full.get_signature()
+        full.merge(e2)
+        self.assertFalse(full.is_empty())
+        self.assertEqual(full.get_signature(), before)
+
     def test_mismatch_raises(self):
         a = make_sketch([1], k=128)
         with self.assertRaises(ValueError):
