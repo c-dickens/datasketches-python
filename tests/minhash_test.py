@@ -129,6 +129,10 @@ class MinHashSketchTest(unittest.TestCase):
             a.merge(make_sketch([1], k=64))
         with self.assertRaises(ValueError):
             a.jaccard(make_sketch([1], seed=1))
+        with self.assertRaises(ValueError):
+            a.merge(make_sketch([1], seed=1))
+        # a failed merge does not change the sketch
+        self.assertEqual(a.get_signature(), make_sketch([1], k=128).get_signature())
 
     def test_serialize_round_trip(self):
         for sk in [minhash_sketch(16, VECTOR_SEED), make_sketch(range(100), k=16)]:
@@ -232,6 +236,20 @@ class MinHashLshIndexTest(unittest.TestCase):
         self.assertTrue(all(0 <= key < 2**64 for key in keys))
         with self.assertRaises(ValueError):
             minhash_lsh_index.band_keys(sk, 3)
+
+    def test_band_key_test_vectors(self):
+        # minhash/SPEC.md, "Band keys", band-key test vectors:
+        # k = 8, seed = 9001, the signature of the "int64 0" row
+        sk = make_sketch([0], k=8)
+        expected = {
+            1: [0x94D52721200555A7],
+            2: [0x8D1264A88D0DABD4, 0x166CAA29D8D75C81],
+            4: [0xF3E9632F9F03C03A, 0x27C14135F335F0F4, 0x3723008D9AFFAC4B, 0x2305CD44E2E10767],
+            8: [0x417CAFB04294EE6D, 0xE446D225A8C57717, 0x8078FF4970395281, 0x7EC82DB84564B807,
+                0x9C90DDEE4659293E, 0x45B310F37D0C1831, 0x8385D5439F3F0B3F, 0x5A7FBBD7340692F6],
+        }
+        for num_bands, keys in expected.items():
+            self.assertEqual(minhash_lsh_index.band_keys(sk, num_bands), keys, num_bands)
         with self.assertRaises(ValueError):
             minhash_lsh_index.band_keys(minhash_sketch(16), 4)
 
