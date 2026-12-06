@@ -87,6 +87,14 @@ with open('version.cfg.in', 'r') as file:
 dt = datetime.now(timezone.utc)
 ds_version = re.sub('@DT@', dt.strftime('%Y%m%d'), ds_version)
 ds_version = re.sub('@HHMM@', 'dev' + dt.strftime('%H%M'), ds_version)
+# When a wheel is built from an sdist, keep the sdist's version. Otherwise a
+# build that crosses a minute boundary makes a wheel that pip rejects.
+if os.path.exists('PKG-INFO'):
+    with open('PKG-INFO', 'r') as file:
+        for line in file:
+            if line.startswith('Version: '):
+                ds_version = line[len('Version: '):].strip()
+                break
 
 setup_requires = []
 if shutil.which('cmake') is None:
