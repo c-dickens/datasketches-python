@@ -45,6 +45,11 @@ class MinHashSketchTest(unittest.TestCase):
     def test_k_zero_raises(self):
         with self.assertRaises(ValueError):
             minhash_sketch(0)
+        # k is a uint16: nanobind rejects other values before the C++ check
+        self.assertEqual(minhash_sketch(65535).get_num_hashes(), 65535)
+        for bad in [65536, -1]:
+            with self.assertRaises(TypeError):
+                minhash_sketch(bad)
 
     def test_each_item_type_updates(self):
         items = [1, -1, 2**63, 1.5, "a", "naïve", b"\x00\x01"]
@@ -122,6 +127,10 @@ class MinHashSketchTest(unittest.TestCase):
         self.assertEqual(bounds[1], make_sketch(range(0, 1000)).jaccard(b))
         with self.assertRaises(ValueError):
             a.jaccard_bounds(b, 4)
+        with self.assertRaises(ValueError):
+            a.jaccard_bounds(b, 0)
+        with self.assertRaises(TypeError):
+            a.jaccard_bounds(b, 256)
 
     def test_mismatch_raises(self):
         a = make_sketch([1], k=128)
@@ -227,6 +236,15 @@ class MinHashLshIndexTest(unittest.TestCase):
             minhash_lsh_index(4, 0.0)
         with self.assertRaises(ValueError):
             minhash_lsh_index(4, 1.5)
+        with self.assertRaises(TypeError):
+            minhash_lsh_index(65536, 0.5)
+        sk = make_sketch([1], k=8)
+        with self.assertRaises(TypeError):
+            minhash_lsh_index.band_keys(sk, 65536)
+        with self.assertRaises(TypeError):
+            minhash_lsh_index.get_candidate_probability(0.5, 70000, 1)
+        with self.assertRaises(TypeError):
+            minhash_lsh_index.suggest_num_bands(70000, 0.5, 0.85)
 
     def test_band_keys(self):
         sk = make_sketch(range(100), k=16)

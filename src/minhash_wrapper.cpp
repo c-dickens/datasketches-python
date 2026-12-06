@@ -102,11 +102,12 @@ void init_minhash(nb::module_ &m) {
         },
         nb::arg("k")=minhash_constants::DEFAULT_K, nb::arg("seed")=DEFAULT_SEED,
         "Creates a minhash_sketch with the given parameters\n\n"
-        ":param k: number of hash slots, at least 1. Any value is valid, not only a power of 2. Default 256.\n"
+        ":param k: number of hash slots, from 1 to 65535. Any value in that range is valid, not only a power of 2. Default 256.\n"
         ":type k: int, optional\n"
         ":param seed: the seed to use when hashing items. Sketches must have the same seed to be compared or merged.\n"
         ":type seed: int, optional\n"
         ":raises ValueError: if k is 0\n"
+        ":raises TypeError: if k is not an int in [0, 65535], or seed is not an int in [0, 2**64)\n"
     )
     .def("__str__", [](const minhash_sketch& sk) { return std::string(sk.to_string()); },
          "Produces a string summary of the sketch")
@@ -151,7 +152,8 @@ void init_minhash(nb::module_ &m) {
         ":param num_std_devs: number of standard deviations of the confidence interval: 1, 2 or 3. Default 2.\n"
         ":type num_std_devs: int, optional\n"
         ":returns: [lower bound, estimate, upper bound]\n:rtype: list[float]\n"
-        ":raises ValueError: if num_std_devs is not 1, 2 or 3, or if k or seed do not match\n")
+        ":raises ValueError: if num_std_devs is not 1, 2 or 3, or if k or seed do not match\n"
+        ":raises TypeError: if num_std_devs is not an int in [0, 255]\n")
     .def_static("suggest_num_hashes", &minhash_sketch::suggest_num_hashes, nb::arg("target_std_dev"),
          "Suggests the number of slots k for a target standard deviation of the Jaccard estimate: "
          "ceil(0.25 / target_std_dev**2). This is the smallest k for which sqrt(J (1 - J) / k) <= target_std_dev "
@@ -205,7 +207,8 @@ void init_minhash(nb::module_ &m) {
          ":param jaccard_threshold: verification threshold in (0, 1]. Candidate pairs with an estimated "
          "Jaccard similarity below this value are not reported as duplicates.\n"
          ":type jaccard_threshold: float\n"
-         ":raises ValueError: if num_bands is 0 or jaccard_threshold is outside (0, 1]\n")
+         ":raises ValueError: if num_bands is 0 or jaccard_threshold is outside (0, 1]\n"
+         ":raises TypeError: if num_bands is not an int in [0, 65535]\n")
     .def("add", &minhash_lsh_index::add, nb::arg("id"), nb::arg("sketch"),
          "Adds a document's sketch to the index with the given id. The first add fixes the expected k and "
          "seed, and later adds must match. If add() raises, the index does not change, so the same id can be "
@@ -271,7 +274,8 @@ void init_minhash(nb::module_ &m) {
         ":param sketch: the sketch to compute band keys of\n:type sketch: minhash_sketch\n"
         ":param num_bands: number of bands\n:type num_bands: int\n"
         ":returns: one key for each band, in band order\n:rtype: list[int]\n"
-        ":raises ValueError: if num_bands is 0, exceeds k or does not divide k, or if the sketch is empty\n")
+        ":raises ValueError: if num_bands is 0, exceeds k or does not divide k, or if the sketch is empty\n"
+        ":raises TypeError: if num_bands is not an int in [0, 65535]\n")
     .def_static("get_candidate_probability", &minhash_lsh_index::get_candidate_probability,
         nb::arg("jaccard"), nb::arg("num_hashes"), nb::arg("num_bands"),
         "Returns the probability that a document with true Jaccard similarity J to the query is a candidate: "
@@ -281,7 +285,8 @@ void init_minhash(nb::module_ &m) {
         ":param num_bands: number of bands b: at least 1, not more than k, and divides k\n:type num_bands: int\n"
         ":returns: the candidate probability, in [0, 1]\n:rtype: float\n"
         ":raises ValueError: if jaccard is outside [0, 1] or NaN, num_hashes is 0, or num_bands is 0, "
-        "exceeds k or does not divide k\n")
+        "exceeds k or does not divide k\n"
+        ":raises TypeError: if num_hashes or num_bands is not an int in [0, 65535]\n")
     .def_static("suggest_num_bands", &minhash_lsh_index::suggest_num_bands,
         nb::arg("num_hashes"), nb::arg("jaccard_threshold"), nb::arg("target_probability"),
         "Suggests the number of bands for a given k, threshold and target probability. It tests each b that "
@@ -294,6 +299,7 @@ void init_minhash(nb::module_ &m) {
         ":param target_probability: the candidate probability p to reach at J = t, in (0, 1)\n"
         ":type target_probability: float\n"
         ":returns: the smallest b that divides k and reaches p\n:rtype: int\n"
-        ":raises ValueError: if an argument is out of range or NaN, or if no b reaches p\n")
+        ":raises ValueError: if an argument is out of range or NaN, or if no b reaches p\n"
+        ":raises TypeError: if num_hashes is not an int in [0, 65535]\n")
   ;
 }
