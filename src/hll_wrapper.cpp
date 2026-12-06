@@ -53,6 +53,10 @@ void init_hll(nb::module_ &m) {
     .def_prop_ro("tgt_type", &hll_sketch::get_target_type, "The HLL type (4, 6, or 8) when in estimation mode")
     .def("get_estimate", &hll_sketch::get_estimate,
          "Estimate of the distinct count of the input stream")
+    .def("get_composite_estimate", &hll_sketch::get_composite_estimate,
+         "Composite estimate of the distinct count. Less accurate than get_estimate() when the HIP estimator "
+         "is available, but order-independent, and the estimator used once a sketch has been unioned. "
+         "Intended for error characterization rather than normal use.")
     .def("get_lower_bound", &hll_sketch::get_lower_bound, nb::arg("num_std_devs"),
          "Returns the approximate lower error bound given the specified number of standard deviations in {1, 2, 3}")
     .def("get_upper_bound", &hll_sketch::get_upper_bound, nb::arg("num_std_devs"),
@@ -65,8 +69,8 @@ void init_hll(nb::module_ &m) {
          "Returns the size of the serialized sketch")
     .def("get_compact_serialization_bytes", &hll_sketch::get_compact_serialization_bytes,
          "Returns the size of the serialized sketch when compressing the exception table if HLL_4")
-    .def("reset", &hll_sketch::reset,
-         "Resets the sketch to the empty state in coupon collection mode")
+    .def("reset", &hll_sketch::reset, nb::arg("full_size")=false,
+         "Resets the sketch to the empty state, in coupon collection mode or, if full_size is True, as a full-size HLL array")
     .def("update", (void (hll_sketch::*)(int64_t)) &hll_sketch::update, nb::arg("datum"),
          "Updates the sketch with the given integral value")
     .def("update", (void (hll_sketch::*)(double)) &hll_sketch::update, nb::arg("datum"),
@@ -111,6 +115,10 @@ void init_hll(nb::module_ &m) {
     .def_prop_ro("lg_config_k", &hll_union::get_lg_config_k, "Configured lg_k value for the union")
     .def("get_estimate", &hll_union::get_estimate,
          "Estimate of the distinct count of the input stream")
+    .def("get_composite_estimate", &hll_union::get_composite_estimate,
+         "Composite estimate of the distinct count. This is less accurate than get_estimate() and is used "
+         "automatically when a union cannot keep the HIP estimator. Intended for error characterization "
+         "rather than normal use.")
     .def("get_lower_bound", &hll_union::get_lower_bound, nb::arg("num_std_devs"),
          "Returns the approximate lower error bound given the specified number of standard deviations in {1, 2, 3}")
     .def("get_upper_bound", &hll_union::get_upper_bound, nb::arg("num_std_devs"),
