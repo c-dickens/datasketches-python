@@ -109,6 +109,7 @@ target_sources(python
     src/ks_wrapper.cpp
     src/count_wrapper.cpp
     src/tdigest_wrapper.cpp
+    src/minhash_wrapper.cpp
     src/vector_of_kll.cpp
     src/py_serde.cpp
 )
@@ -116,9 +117,9 @@ target_sources(python
 cmake_policy(SET CMP0097 NEW)
 include(ExternalProject)
 ExternalProject_Add(datasketches
-  GIT_REPOSITORY https://github.com/apache/datasketches-cpp.git
-  GIT_TAG 5.3.0
-  GIT_SHALLOW true
+  GIT_REPOSITORY https://github.com/c-dickens/datasketches-cpp.git
+  GIT_TAG 7b30fde83be92b1c1dd4b46c09501b48db4e23cf
+  GIT_SHALLOW false
   GIT_SUBMODULES ""
   INSTALL_DIR /tmp/datasketches
   CMAKE_ARGS -DBUILD_TESTS=OFF -DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE} -DCMAKE_INSTALL_PREFIX=/tmp/datasketches

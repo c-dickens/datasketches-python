@@ -44,6 +44,14 @@ Vector Sketches
    vector/index
 
 
+Similarity Sketches
+###################
+
+.. toctree::
+   :maxdepth: 2
+
+   similarity/index
+
 Random Sampling
 ###############
 
